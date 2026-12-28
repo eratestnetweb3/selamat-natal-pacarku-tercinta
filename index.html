@@ -106,8 +106,15 @@
   .player-meta span{display:block;font-weight:700;font-size:.95rem;color:var(--ink-soft);margin-top:2px}
   .player-tag{background:linear-gradient(180deg,#ff7eb0,#ff2e7e);color:#fff;font-weight:800;font-size:.8rem;
     padding:7px 14px;border-radius:999px;box-shadow:0 5px 0 #c2186a,inset 0 2px 0 rgba(255,255,255,.55);white-space:nowrap}
-  .player-card iframe{display:block;width:100%;height:152px;border:0;border-radius:20px;background:#fff;
+  .player-card iframe{display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:20px;background:#3d0a26;
     box-shadow:0 10px 26px rgba(201,24,106,.22)}
+  .mute-btn{margin-top:14px;display:inline-flex;align-items:center;gap:9px;
+    background:linear-gradient(180deg,#fff,#ffe9f3);color:var(--hot-deep);border:2px solid #fff;
+    font-family:"Baloo 2",cursive;font-weight:700;font-size:1rem;padding:11px 22px;border-radius:999px;
+    box-shadow:0 6px 0 rgba(233,30,115,.2),0 16px 30px rgba(233,30,115,.2),inset 0 3px 0 #fff;
+    transition:transform .15s ease,box-shadow .15s ease}
+  .mute-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(233,30,115,.2),0 10px 20px rgba(233,30,115,.2),inset 0 3px 0 #fff}
+  .mute-btn svg{width:20px;height:20px;flex:none}
   .player-note{margin-top:14px;font-size:.95rem;font-weight:600;line-height:1.6;color:#7d2a57}
   .player-note a{color:var(--hot-deep);font-weight:800;text-underline-offset:3px}
   .player-heart{position:absolute;top:-16px;right:14px;width:42px;height:42px;z-index:3;
@@ -209,6 +216,42 @@
   .love-count{margin-top:16px;font-weight:700;color:var(--hot-deep);min-height:1.4em}
   .footer{margin-top:56px;font-family:"Caveat",cursive;font-size:1.7rem;color:var(--ink-soft)}
 
+  /* ---------- opening sound prompt ---------- */
+  .sound-gate{
+    position:fixed;inset:0;z-index:80;display:grid;place-items:center;
+    padding:22px 20px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:
+      radial-gradient(700px 460px at 85% -5%,rgba(255,194,221,.92),transparent 60%),
+      radial-gradient(620px 420px at -10% 90%,rgba(255,227,239,.92),transparent 55%),
+      linear-gradient(180deg,rgba(255,245,249,.96),rgba(255,221,239,.97));
+    transition:opacity .35s ease,visibility .35s ease;
+  }
+  .sound-gate.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .sound-card{
+    max-width:430px;width:100%;text-align:center;position:relative;
+    background:linear-gradient(160deg,#fff 0%,#ffe3ef 58%,#ffc2dd 100%);
+    border:3px solid #fff;border-radius:40px;padding:38px 28px 28px;
+    box-shadow:0 14px 0 rgba(233,30,115,.16),0 38px 70px rgba(201,24,106,.34),inset 0 3px 0 #fff;
+    transition:transform .35s cubic-bezier(.34,1.56,.5,1);
+  }
+  .sound-gate.hide .sound-card{transform:translateY(18px) scale(.95)}
+  .sound-orb{width:92px;height:92px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;position:relative;
+    background:radial-gradient(circle at 32% 28%,#ffd6e8,#ff2e7e 72%);
+    box-shadow:inset -9px -11px 20px rgba(0,0,0,.16),inset 9px 11px 18px rgba(255,255,255,.75),0 18px 32px rgba(201,24,106,.36)}
+  .sound-orb::after{content:"";position:absolute;inset:-12px;border-radius:50%;
+    border:3px solid rgba(255,77,141,.45);animation:soundPulse 1.8s ease-out infinite}
+  @keyframes soundPulse{0%{transform:scale(.82);opacity:1}100%{transform:scale(1.22);opacity:0}}
+  .sound-orb svg{width:46px;height:46px}
+  .sound-card .script{font-family:"Caveat",cursive;font-size:1.85rem;font-weight:700;color:var(--hot);line-height:1.1}
+  .sound-card h2{font-family:"Baloo 2",cursive;font-weight:800;font-size:clamp(1.85rem,7vw,2.4rem);line-height:1.1;color:var(--ink);
+    text-shadow:0 3px 0 #ffd6e8;margin:4px 0 10px}
+  .sound-card p{font-weight:600;line-height:1.7;color:#7d2a57;font-size:1.02rem}
+  .sound-card p b{color:var(--hot-deep)}
+  .sound-btn{margin-top:24px;width:100%;justify-content:center;font-size:1.12rem}
+  .sound-skip{margin-top:14px;background:none;font-weight:700;color:var(--ink-soft);
+    text-decoration:underline;text-underline-offset:3px;padding:8px 14px;min-height:44px}
+  .player-card:focus{outline:3px dashed rgba(233,30,115,.55);outline-offset:5px}
+
   .burst-heart{position:fixed;z-index:60;pointer-events:none;width:26px;height:26px}
   @media (max-width:760px){.wishes{grid-template-columns:repeat(2,1fr)}}
   @media (max-width:400px){.wishes{grid-template-columns:1fr 1fr;gap:12px}.wish{padding:20px 12px}}
@@ -219,6 +262,23 @@
 </style>
 </head>
 <body>
+<div class="sound-gate" id="soundGate" role="dialog" aria-modal="true" aria-labelledby="soundGateTitle">
+  <div class="sound-card">
+    <div class="sound-orb" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="#fff" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path d="M17 7a7.2 7.2 0 0 1 0 10"/></svg>
+    </div>
+    <div class="script">sebentar ya, sayang</div>
+    <h2 id="soundGateTitle">Ada Lagu Spesial Buat Kamu</h2>
+    <p>Aku siapin lagu <b>&ldquo;Merry Christmas&rdquo;</b> buat nemenin kamu. Ketuk tombol di bawah, lagunya langsung muter dengan suara dan berputar terus di latar ya, sayang.</p>
+    <button class="btn btn-primary sound-btn" id="soundGateBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="#fff" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path d="M17 7a7.2 7.2 0 0 1 0 10"/></svg>
+      Nyalain Sound-nya Dulu Sayang
+    </button>
+    <br>
+    <button class="sound-skip" id="soundGateSkip" type="button">Nanti aja, langsung baca suratnya</button>
+  </div>
+</div>
+<noscript><style>.sound-gate{display:none}</style></noscript>
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -267,7 +327,7 @@
       </a>
     </div>
 
-    <div class="player-card" id="lagu">
+    <div class="player-card" id="lagu" tabindex="-1" aria-label="Player YouTube Merry Christmas">
       <svg class="player-heart bob" aria-hidden="true"><use href="#i-heart"/></svg>
       <div class="player-head">
         <span class="player-orb" aria-hidden="true">
@@ -277,10 +337,14 @@
           <strong>Merry Christmas</strong>
           <span>Ed Sheeran &amp; Elton John</span>
         </div>
-        <span class="player-tag">Viral di Spotify</span>
+        <span class="player-tag">Video Resmi</span>
       </div>
-      <iframe title="Spotify: Merry Christmas — Ed Sheeran &amp; Elton John" src="https://open.spotify.com/embed/track/6hRRoMkDbP71W5qP2EuLGH?utm_source=generator" width="100%" height="152" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-      <p class="player-note">Ketuk tombol play-nya ya, sayang — biar Natal kita makin hangat. <a href="https://open.spotify.com/track/6hRRoMkDbP71W5qP2EuLGH" target="_blank" rel="noopener">Buka di Spotify</a></p>
+      <iframe id="ytPlayer" title="YouTube: Merry Christmas — Ed Sheeran &amp; Elton John (video resmi)" src="https://www.youtube-nocookie.com/embed/Q_yuO8UNGmY?playsinline=1&amp;rel=0&amp;enablejsapi=1" width="100%" height="315" frameborder="0" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe>
+      <button class="mute-btn" id="muteBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e91e73" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="#e91e73" stroke="none"/><path d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path d="M17 7a7.2 7.2 0 0 1 0 10"/></svg>
+        <span id="muteLabel">Matikan Suara</span>
+      </button>
+      <p class="player-note">Lagunya muter terus di latar buat nemenin kamu baca suratnya — atur suaranya dari player ini ya, sayang. <a href="https://www.youtube.com/watch?v=Q_yuO8UNGmY" target="_blank" rel="noopener">Buka di YouTube</a></p>
     </div>
   </header>
 
@@ -400,6 +464,67 @@
 (function(){
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- opening sound prompt + YouTube background song ---------- */
+  var gate = document.getElementById("soundGate");
+  var gateBtn = document.getElementById("soundGateBtn");
+  var gateSkip = document.getElementById("soundGateSkip");
+  var yt = document.getElementById("ytPlayer");
+  var playerCard = document.getElementById("lagu");
+  var muteBtn = document.getElementById("muteBtn");
+  var muteLabel = document.getElementById("muteLabel");
+  var muted = false;
+  var YT_ID = "Q_yuO8UNGmY";
+
+  function ytCommand(func){
+    if (yt && yt.contentWindow){
+      yt.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }),
+        "https://www.youtube-nocookie.com");
+    }
+  }
+  function setMuted(m){
+    muted = m;
+    muteLabel.textContent = m ? "Nyalain Suara" : "Matikan Suara";
+    muteBtn.setAttribute("aria-pressed", String(m));
+  }
+  function startSong(){
+    /* Ketukan tombol pembuka adalah izin dari pengguna, jadi video
+       boleh langsung muter dengan suara dan berputar terus (loop). */
+    yt.src = "https://www.youtube-nocookie.com/embed/" + YT_ID +
+      "?autoplay=1&mute=0&loop=1&playlist=" + YT_ID +
+      "&playsinline=1&rel=0&enablejsapi=1";
+    setMuted(false);
+  }
+  function dismissGate(goToPlayer){
+    if (!gate) return;
+    gate.classList.add("hide");
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    setTimeout(function(){ if (gate.parentNode) gate.parentNode.removeChild(gate); }, reduced ? 60 : 420);
+    if (goToPlayer && playerCard){
+      playerCard.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      playerCard.focus({ preventScroll: true });
+    }
+  }
+  if (gate && gateBtn){
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    gateBtn.focus({ preventScroll: true });
+    gateBtn.addEventListener("click", function(){
+      startSong();
+      dismissGate(true);
+    });
+    gateSkip.addEventListener("click", function(){ dismissGate(false); });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && gate.parentNode) dismissGate(false);
+    });
+  }
+  if (muteBtn){
+    muteBtn.addEventListener("click", function(){
+      setMuted(!muted);
+      ytCommand(muted ? "mute" : "unMute");
+    });
+  }
 
   /* ---------- snow ---------- */
   var canvas = document.getElementById("snow"), ctx = canvas.getContext("2d");
